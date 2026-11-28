@@ -9,7 +9,7 @@ if (form) {
   }
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!form.reportValidity()) return;
+    if (button.disabled || !form.reportValidity()) return;
     if (form.querySelector('[name="_honey"]').value.trim()) return;
     button.disabled = true;
     status.textContent = "Sending your inquiry…";
@@ -20,7 +20,10 @@ if (form) {
         headers: { Accept: "application/json" }
       });
       const result = await response.json();
-      if (!response.ok || result.success === false || result.success === "false") throw new Error("Submission rejected");
+      // A 2xx response alone does not establish that the form provider accepted the inquiry.
+      if (!response.ok || (result?.success !== true && result?.success !== "true")) {
+        throw new Error("Submission was not acknowledged");
+      }
       form.reset();
       status.textContent = "Your inquiry was submitted. We will review it and get back to you if there is a fit.";
     } catch (error) {

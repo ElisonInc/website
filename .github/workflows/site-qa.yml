@@ -17,3 +17,5 @@ jobs:
           node-version: '22'
       - name: Audit static site
         run: node scripts/check-site.mjs
+      - name: Test inquiry acknowledgment without sending email
+        run: node --test scripts/inquiry.test.mjs
